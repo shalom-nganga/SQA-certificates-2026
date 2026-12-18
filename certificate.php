@@ -9,6 +9,7 @@ if (empty($_SESSION['verified_email'])) {
 
 $attendeeEmail = $_SESSION['verified_email'];
 $attendeeName  = $_SESSION['attendee_name'] ?? '';
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -146,7 +147,8 @@ body{background:var(--navy);font-family:'Inter',sans-serif;min-height:100vh;disp
     <div class="sidebar-section">
       <div class="section-label">Certificate Type</div>
       <div class="cert-types">
-        <button class="cert-type-btn active" onclick="setCertType('attendance','#fff')" id="btn-attendance">Attendance</button>
+        <button class="cert-type-btn" onclick="setCertType('attendance','#14163b')" id="btn-attendance">Attendance</button>
+        <button class="cert-type-btn" onclick="setCertType('volunteer','#14163b')" id="btn-volunteer">Volunteer</button>
         <!-- <button class="cert-type-btn" onclick="setCertType('participation','#fff')" id="btn-participation">Participation</button>
         <button class="cert-type-btn" onclick="setCertType('speaker','#e8c96a')" id="btn-speaker">Speaker</button>
         <button class="cert-type-btn" onclick="setCertType('custom','#0a1628')" id="btn-custom">Custom</button> -->
@@ -389,9 +391,26 @@ const designs={
   `
 };
 
+// ── Volunteer certificate: same frame, logos and signature as Attendance; only the wording changes ──
+designs.volunteer=()=>{
+  const words={
+    'CERTIFICATE OF':'CERTIFICATE OF APPRECIATION',
+    'ATTENDANCE':'VOLUNTEER',
+    'has successfully attended':'for their dedicated service as a volunteer at',
+    'The festival brought together QA engineers, developers, and security researchers':'Thank you for giving your time, energy and skills as a volunteer —',
+    'for a virtual summit and hands-on Playwright automation &amp; CI/CD masterclass':'your dedication behind the scenes helped make the festival a success',
+    'on Day 1, followed by a live Bug Bash, a live security testing session,':'all under the theme "Test. Break. Learn. Connect."',
+    'ISTQB certification guidance, and a career &amp; mentorship hub on Day 2 —':'',
+    'all under the theme "Test. Break. Learn. Connect."':''
+  };
+  return designs.attendance().replace(/>([^<>]*)<\/text>/g,(m,t)=>Object.prototype.hasOwnProperty.call(words,t)?'>'+words[t]+'</text>':m);
+};
+
 function renderDesign(type){document.getElementById('cert-svg').innerHTML=designs[type]();}
 
+let currentType='attendance';
 function setCertType(type,color){
+  currentType=type;
   document.querySelectorAll('.cert-type-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('btn-'+type).classList.add('active');
   renderDesign(type);
@@ -475,7 +494,7 @@ function downloadPNG(){
   html2canvas(certEl,{scale:3,useCORS:true,logging:false}).then(canvas=>{
     const link=document.createElement('a');
     const n=document.getElementById('recipient').value||'certificate';
-    link.download=`SQA-Festival-2026-${n.replace(/\s+/g,'-')}.png`;
+    link.download=`SQA-Festival-2026-${currentType==='volunteer'?'Volunteer-':''}${n.replace(/\s+/g,'-')}.png`;
     link.href=canvas.toDataURL('image/png');
     link.click();
     scaler.style.transform=prev;
@@ -484,8 +503,7 @@ function downloadPNG(){
 }
 
 // ── Init ──
-renderDesign('attendance');
-document.getElementById('cert-name').style.color='#14163b';
+setCertType('attendance','#14163b');
 updateName();
 </script>
 </body>
